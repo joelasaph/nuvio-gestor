@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Nuvio — Painel de Tarefas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">☁️ Nuvio</a>
+    <div class="view-switcher">
+      <button class="vsw active" id="vsw-list"   onclick="setView('list')">☰ Lista</button>
+      <button class="vsw"        id="vsw-kanban" onclick="setView('kanban')">⊞ Kanban</button>
+      <button class="vsw"        id="vsw-stats"  onclick="setView('stats')">▤ Stats</button>
+    </div>
+    <div class="nav-user">
+      <label class="avatar-wrap" title="Trocar foto">
+        <div class="avatar" id="nav-av">?</div>
+        <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar(this)"/>
+      </label>
+      <span class="nav-nome" id="nav-nome"></span>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+</nav>
+
+<main class="dash-main">
+
+  <div class="stats-row">
+    <div class="stat-card"><span class="stat-lbl">Total</span><span class="stat-val" id="s-tot">—</span><span class="stat-hint">tarefas</span></div>
+    <div class="stat-card"><span class="stat-lbl">Pendentes</span><span class="stat-val warn" id="s-pend">—</span><span class="stat-hint">a fazer</span></div>
+    <div class="stat-card"><span class="stat-lbl">Concluídas</span><span class="stat-val ok" id="s-done">—</span><span class="stat-hint">prontas</span></div>
+    <div class="stat-card"><span class="stat-lbl">Atrasadas</span><span class="stat-val err" id="s-over">—</span><span class="stat-hint">urgente</span></div>
+  </div>
+
+  <div class="prog-card">
+    <div class="prog-hdr"><span>Progresso geral</span><span id="prog-pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <section class="form-card">
+    <h2 class="card-title">+ Nova tarefa</h2>
+    <div class="form-grid">
+      <div class="form-field full"><label>Título *</label><input id="nt" type="text" placeholder="O que precisa ser feito?"/></div>
+      <div class="form-field full"><label>Descrição</label><textarea id="nd" rows="2" placeholder="Detalhes opcionais..."></textarea></div>
+      <div class="form-field"><label>Categoria</label>
+        <select id="nc">
+          <option value="trabalho">💼 Trabalho</option>
+          <option value="estudo" selected>📚 Estudo</option>
+          <option value="pessoal">🏠 Pessoal</option>
+          <option value="saude">💪 Saúde</option>
+          <option value="outro">📌 Outro</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Prioridade</label>
+        <select id="np">
+          <option value="baixa">🟢 Baixa</option>
+          <option value="media" selected>🟡 Média</option>
+          <option value="alta">🔴 Alta</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Prazo</label><input id="nz" type="date"/></div>
+      <div class="form-field end"><label class="inv">.</label><button class="btn btn-solid" onclick="addTask()">+ Adicionar</button></div>
+    </div>
+    <p class="form-err" id="ferr"></p>
+  </section>
+
+  <div class="fbar">
+    <div class="search-box"><input type="text" id="fsearch" placeholder="🔍 Buscar tarefas..." oninput="render()"/></div>
+    <button class="fpill active" data-f="todas"     onclick="setFilt(this,'todas')">Todas</button>
+    <button class="fpill"        data-f="pendentes" onclick="setFilt(this,'pendentes')">Pendentes</button>
+    <button class="fpill"        data-f="concluidas"onclick="setFilt(this,'concluidas')">Concluídas</button>
+    <button class="fpill"        data-f="atrasadas" onclick="setFilt(this,'atrasadas')">⚠ Atrasadas</button>
+    <select class="fsort" id="fsort" onchange="render()">
+      <option value="rec">Recentes</option>
+      <option value="prazo">Por prazo</option>
+      <option value="prio">Por prioridade</option>
+    </select>
+  </div>
+
+  <div id="view-list"><div class="task-list" id="tlist"><p class="empty-msg">Carregando...</p></div></div>
+
+  <div id="view-kanban" class="hidden">
+    <div class="kanban">
+      <div class="kcol"><div class="kcol-hdr"><span>🔴 Alta</span><span class="kbadge" id="kna">0</span></div><div id="ka"></div></div>
+      <div class="kcol"><div class="kcol-hdr"><span>🟡 Média</span><span class="kbadge" id="knm">0</span></div><div id="km"></div></div>
+      <div class="kcol"><div class="kcol-hdr"><span>🟢 Baixa</span><span class="kbadge" id="knb">0</span></div><div id="kb"></div></div>
+    </div>
+  </div>
+
+  <div id="view-stats" class="hidden">
+    <div class="charts-row">
+      <div class="chart-card"><h3 class="card-title">Por categoria</h3><div class="chart-box"><canvas id="cc"></canvas></div><div id="lcat" class="legend"></div></div>
+      <div class="chart-card"><h3 class="card-title">Por prioridade</h3><div class="chart-box"><canvas id="cp"></canvas></div><div id="lprio" class="legend"></div></div>
+    </div>
+    <div class="chart-card" style="margin-top:12px">
+      <h3 class="card-title">Conclusão por categoria (%)</h3>
+      <div class="chart-box" style="height:160px"><canvas id="cbar"></canvas></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL EDIÇÃO -->
+<div id="modal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-hdr"><h3>✏️ Editar tarefa</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="form-grid">
+      <div class="form-field full"><label>Título</label><input id="mt" type="text"/></div>
+      <div class="form-field full"><label>Descrição</label><textarea id="md" rows="2"></textarea></div>
+      <div class="form-field"><label>Categoria</label>
+        <select id="mc">
+          <option value="trabalho">💼 Trabalho</option><option value="estudo">📚 Estudo</option>
+          <option value="pessoal">🏠 Pessoal</option><option value="saude">💪 Saúde</option>
+          <option value="outro">📌 Outro</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Prioridade</label>
+        <select id="mp">
+          <option value="baixa">🟢 Baixa</option>
+          <option value="media">🟡 Média</option>
+          <option value="alta">🔴 Alta</option>
+        </select>
+      </div>
+      <div class="form-field full"><label>Prazo</label><input id="mz" type="date"/></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-solid"   onclick="saveEdit()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

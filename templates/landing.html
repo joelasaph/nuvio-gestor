@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Nuvio — Gestor de Tarefas na Nuvem</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">☁️ Nuvio</a>
+    <div class="nav-links">
+      <a class="nav-link" href="#funcionalidades">Funcionalidades</a>
+      <a class="nav-link" href="#tecnologias">Tecnologias</a>
+      <a class="btn btn-outline" href="/login">Entrar</a>
+      <a class="btn btn-solid" href="/login#register">Criar conta grátis</a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Menu">☰</button>
+  </div>
+  <div class="nav-mobile" id="nav-mobile">
+    <a href="#funcionalidades">Funcionalidades</a>
+    <a href="#tecnologias">Tecnologias</a>
+    <a href="/login">Entrar</a>
+    <a href="/login#register">Criar conta grátis</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">☁️ 100% na nuvem · Gratuito · Sistemas Distribuídos</div>
+    <h1 class="hero-title">Organize sua vida com<br>o <span class="accent">Nuvio</span></h1>
+    <p class="hero-sub">Gerencie tarefas, prazos e prioridades com uma arquitetura distribuída real. Cada dado salvo na nuvem, acessível de qualquer lugar.</p>
+    <div class="hero-btns">
+      <a class="btn btn-solid btn-lg" href="/login#register">🚀 Começar grátis</a>
+      <a class="btn btn-outline btn-lg" href="/login">Já tenho conta</a>
+    </div>
+  </div>
+</section>
+
+<!-- ARQUITETURA -->
+<section class="arch-section">
+  <div class="section-inner">
+    <h2 class="section-title">Arquitetura distribuída na nuvem</h2>
+    <p class="section-sub">O Nuvio usa 4 serviços independentes na nuvem — cada um com uma responsabilidade única.</p>
+    <div class="arch-grid">
+      <div class="arch-card railway">
+        <div class="arch-icon">🚂</div>
+        <h3>Railway</h3>
+        <p class="arch-role">Nó de Computação</p>
+        <p>Servidor Flask + Gunicorn. Processa todas as requisições e orquestra os demais serviços.</p>
+        <div class="arch-badge">Free · 500h/mês</div>
+      </div>
+      <div class="arch-card supabase">
+        <div class="arch-icon">⚡</div>
+        <h3>Supabase</h3>
+        <p class="arch-role">Nó de Persistência</p>
+        <p>PostgreSQL na nuvem. Armazena usuários e tarefas com conexão SSL criptografada.</p>
+        <div class="arch-badge">Free · 500 MB</div>
+      </div>
+      <div class="arch-card upstash">
+        <div class="arch-icon">🔴</div>
+        <h3>Upstash Redis</h3>
+        <p class="arch-role">Nó de Sessão</p>
+        <p>Sessões em memória distribuída. Permite escalar o servidor sem perder o login do usuário.</p>
+        <div class="arch-badge">Free · 10k req/dia</div>
+      </div>
+      <div class="arch-card cloudinary">
+        <div class="arch-icon">☁️</div>
+        <h3>Cloudinary</h3>
+        <p class="arch-role">Nó de Storage</p>
+        <p>Fotos de perfil processadas e entregues via CDN global. O servidor nunca guarda arquivos localmente.</p>
+        <div class="arch-badge">Free · 25 GB</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONALIDADES -->
+<section class="features" id="funcionalidades">
+  <div class="section-inner">
+    <h2 class="section-title">Tudo que você precisa</h2>
+    <p class="section-sub">Um gestor de tarefas completo, moderno e seguro.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon" style="background:#eef0fe;color:#5b6af0">☰</div><h3>Lista, Kanban e Stats</h3><p>Visualize suas tarefas da forma que preferir — lista, quadro Kanban ou gráficos de progresso.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:#e8f8f0;color:#30a46c">⏰</div><h3>Alertas de prazo</h3><p>Indicadores automáticos para tarefas atrasadas, com vencimento hoje ou nos próximos dias.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:#fff0f0;color:#e5484d">🔒</div><h3>Conta segura</h3><p>Senhas criptografadas com SHA-256. Sessões no Redis. Dados isolados por usuário.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:#fffbeb;color:#f59e0b">🏷️</div><h3>Categorias e prioridades</h3><p>Organize por área (trabalho, estudo, saúde) e urgência (alta, média, baixa).</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:#f0f9ff;color:#0369a1">📊</div><h3>Gráficos ao vivo</h3><p>Acompanhe seu progresso com gráficos atualizados em tempo real.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:#f5f3ff;color:#534AB7">📱</div><h3>Responsivo</h3><p>Funciona perfeitamente em qualquer dispositivo — celular, tablet ou computador.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECNOLOGIAS -->
+<section class="stack-section" id="tecnologias">
+  <div class="section-inner" style="text-align:center">
+    <h2 class="section-title">Tecnologias utilizadas</h2>
+    <p class="section-sub">Stack moderno com serviços de nuvem gratuitos.</p>
+    <div class="stack-row">
+      <div class="stack-pill">🐍 Python 3.11</div>
+      <div class="stack-pill">⚗️ Flask 3</div>
+      <div class="stack-pill">🚂 Railway</div>
+      <div class="stack-pill">⚡ Supabase</div>
+      <div class="stack-pill">🗄️ PostgreSQL</div>
+      <div class="stack-pill">🔴 Upstash Redis</div>
+      <div class="stack-pill">☁️ Cloudinary</div>
+      <div class="stack-pill">📈 Chart.js</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-inner cta-inner">
+    <h2>Comece a usar o Nuvio agora</h2>
+    <p>Grátis para sempre. Sem cartão de crédito.</p>
+    <a class="btn btn-solid btn-lg cta-btn" href="/login#register">Criar minha conta →</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>☁️ Nuvio · Gestor de Tarefas na Nuvem · Projeto ADS</span>
+    <span>Railway · Supabase · Upstash · Cloudinary</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('nav-toggle').addEventListener('click',()=>{
+    const m=document.getElementById('nav-mobile');
+    m.style.display=m.style.display==='block'?'none':'block';
+  });
+</script>
+</body>
+</html>

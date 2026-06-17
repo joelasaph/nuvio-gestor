@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Nuvio — Entrar</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>"/>
+</head>
+<body class="auth-body">
+<a class="auth-back" href="/">← Voltar ao início</a>
+<div class="auth-wrapper">
+  <div class="auth-hero">
+    <div class="ah-brand">☁️ Nuvio</div>
+    <h2 class="ah-title">Suas tarefas,<br>sempre na nuvem.</h2>
+    <p class="ah-sub">Dados no Supabase, sessões no Redis, arquivos no Cloudinary. Arquitetura distribuída de verdade.</p>
+    <ul class="ah-list">
+      <li>☁️ Deploy automático no Railway</li>
+      <li>⚡ PostgreSQL no Supabase (gratuito)</li>
+      <li>🔴 Sessões no Upstash Redis</li>
+      <li>🖼️ Fotos via CDN Cloudinary</li>
+    </ul>
+  </div>
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <div class="auth-logo">☁️</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-l" onclick="tab('l')">Entrar</button>
+        <button class="auth-tab" id="tab-r" onclick="tab('r')">Criar conta</button>
+      </div>
+      <div id="auth-msg" class="auth-msg"></div>
+      <div id="form-l">
+        <h2 class="form-title">Bem-vindo ao Nuvio!</h2>
+        <p class="form-sub">Entre na sua conta para continuar.</p>
+        <div class="form-field"><label>E-mail</label><input id="l-email" type="email" placeholder="seu@email.com"/></div>
+        <div class="form-field"><label>Senha</label><input id="l-senha" type="password" placeholder="••••••••"/></div>
+        <button class="btn btn-solid btn-full" id="btn-l" onclick="doLogin()">Entrar →</button>
+        <p class="form-alt">Não tem conta? <a onclick="tab('r')">Criar grátis</a></p>
+      </div>
+      <div id="form-r" style="display:none">
+        <h2 class="form-title">Crie sua conta</h2>
+        <p class="form-sub">Grátis para sempre no Nuvio.</p>
+        <div class="form-field"><label>Nome completo</label><input id="r-nome" type="text" placeholder="Seu nome"/></div>
+        <div class="form-field"><label>E-mail</label><input id="r-email" type="email" placeholder="seu@email.com"/></div>
+        <div class="form-field"><label>Senha</label><input id="r-senha" type="password" placeholder="Mínimo 6 caracteres"/></div>
+        <div class="form-field"><label>Confirmar senha</label><input id="r-s2" type="password" placeholder="Repita a senha"/></div>
+        <button class="btn btn-solid btn-full" id="btn-r" onclick="doReg()">Criar conta →</button>
+        <p class="form-alt">Já tem conta? <a onclick="tab('l')">Entrar</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function tab(t){
+  document.getElementById('form-l').style.display=t==='l'?'block':'none';
+  document.getElementById('form-r').style.display=t==='r'?'block':'none';
+  document.getElementById('tab-l').className='auth-tab'+(t==='l'?' active':'');
+  document.getElementById('tab-r').className='auth-tab'+(t==='r'?' active':'');
+  msg('','');
+}
+function msg(txt,type){const e=document.getElementById('auth-msg');e.textContent=txt;e.className='auth-msg'+(type?' '+type:'');}
+async function doLogin(){
+  msg('','');
+  const email=document.getElementById('l-email').value.trim();
+  const senha=document.getElementById('l-senha').value;
+  if(!email||!senha){msg('Preencha todos os campos.','error');return;}
+  const btn=document.getElementById('btn-l');
+  btn.disabled=true;btn.textContent='Entrando...';
+  const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,senha})});
+  const d=await res.json();
+  btn.disabled=false;btn.textContent='Entrar →';
+  if(!res.ok){msg(d.erro,'error');return;}
+  msg('✅ Login realizado! Redirecionando...','success');
+  setTimeout(()=>window.location.href='/app',600);
+}
+async function doReg(){
+  msg('','');
+  const nome=document.getElementById('r-nome').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const senha=document.getElementById('r-senha').value;
+  const s2=document.getElementById('r-s2').value;
+  if(!nome||!email||!senha){msg('Preencha todos os campos.','error');return;}
+  if(senha!==s2){msg('As senhas não coincidem.','error');return;}
+  if(senha.length<6){msg('Senha deve ter pelo menos 6 caracteres.','error');return;}
+  const btn=document.getElementById('btn-r');
+  btn.disabled=true;btn.textContent='Criando conta...';
+  const res=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,senha})});
+  const d=await res.json();
+  btn.disabled=false;btn.textContent='Criar conta →';
+  if(!res.ok){msg(d.erro,'error');return;}
+  msg('✅ Conta criada! Redirecionando...','success');
+  setTimeout(()=>window.location.href='/app',600);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.location.hash==='#register') tab('r');
+  document.getElementById('l-senha').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  document.getElementById('r-s2').addEventListener('keydown',e=>{if(e.key==='Enter')doReg();});
+});
+</script>
+</body>
+</html>
